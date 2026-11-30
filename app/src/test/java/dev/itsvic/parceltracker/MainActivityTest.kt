@@ -392,6 +392,32 @@ class MainActivityTest {
   }
 
   @Test
+  fun parseDeepLink_dpdGerRedirectLink_extractsParcelAndSelectsDpdGer() {
+    val intent =
+        createIntentWithData(
+            "https://my.dpd.de/redirect.aspx?action=2&parcelno=B2C09445012345&locale=de_DE")
+    val result = MainActivity().parseDeepLink(intent)
+
+    assertNotNull(result)
+    assertEquals("B2C09445012345", result?.trackingId)
+    assertEquals(Service.DPD_GER.ordinal, result?.serviceOrdinal)
+  }
+
+  @Test
+  fun parseDeepLink_sharedDpdGerRedirectLink_extractsParcel() {
+    val intent =
+        createSendIntent(
+            "Paket: https://my.dpd.de/redirect.aspx?action=2&parcelno=B2C09445012345&locale=de_DE")
+    assertEquals("B2C09445012345", MainActivity().parseDeepLink(intent)?.trackingId)
+  }
+
+  @Test
+  fun parseDeepLink_dpdGerRedirectLinkMissingParcel_returnsNull() {
+    val intent = createIntentWithData("https://my.dpd.de/redirect.aspx?action=2&locale=de_DE")
+    assertNull(MainActivity().parseDeepLink(intent))
+  }
+
+  @Test
   fun parseDeepLink_sharedTextWithoutUrl_returnsNull() {
     val intent = createSendIntent("just some random text with no link")
     val result = MainActivity().parseDeepLink(intent)

@@ -176,6 +176,7 @@ class MainActivity : ComponentActivity() {
                 "custcomm.dhl.de",
                 "nolp.dhl.de",
                 "tracking.dpd.de",
+                "my.dpd.de",
                 "www.gls-pakete.de",
                 "www.myhermes.de")) {
       // Invalid tracking link
@@ -236,6 +237,15 @@ class MainActivity : ComponentActivity() {
       val segments = uri.pathSegments
       if (segments.size != 4 || segments[0] != "status" || segments[2] != "parcel") return null
       val trackingId = segments[3]
+      if (trackingId.isNullOrEmpty() || !trackingId.matches(Regex("^[a-zA-Z0-9]+$"))) {
+        return null
+      }
+      return AddParcelPage(trackingId = trackingId, serviceOrdinal = Service.DPD_GER.ordinal)
+    }
+
+    // DPD Germany redirect links, e.g. my.dpd.de/redirect.aspx?action=2&parcelno=<id>&locale=de_DE
+    if (uri.host == "my.dpd.de" && uri.path?.equals("/redirect.aspx", ignoreCase = true) == true) {
+      val trackingId = uri.getQueryParameter("parcelno")
       if (trackingId.isNullOrEmpty() || !trackingId.matches(Regex("^[a-zA-Z0-9]+$"))) {
         return null
       }
