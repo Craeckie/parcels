@@ -249,7 +249,9 @@ class MainActivity : ComponentActivity() {
       if (trackingId.isNullOrEmpty() || !trackingId.matches(Regex("^[a-zA-Z0-9]+$"))) {
         return null
       }
-      return AddParcelPage(trackingId = trackingId, serviceOrdinal = Service.DPD_GER.ordinal)
+      val zip = uri.getQueryParameter("zip")?.takeIf { it.matches(Regex("^\\d{5}$")) }
+      return AddParcelPage(
+          trackingId = trackingId, serviceOrdinal = Service.DPD_GER.ordinal, postalCode = zip ?: "")
     }
 
     val trackingId =

@@ -149,4 +149,25 @@ class DpdGerDeliveryServiceTest {
         "Empfänger & Co <x> 'y' ü",
         DpdGerDeliveryService.unescapeHtml("Empf&auml;nger &amp; Co &lt;x&gt; &#39;y&#39; &#xFC;"))
   }
+
+  @Test
+  fun trackingUrl_opensMyDpdTrackingPage() {
+    assertEquals(
+        "https://my.dpd.de/redirect.aspx?action=12&parcelno=01234567890123",
+        DpdGerDeliveryService.trackingUrl("01234567890123", null))
+  }
+
+  @Test
+  fun trackingUrl_withPostalCode_prefillsPlz() {
+    assertEquals(
+        "https://my.dpd.de/redirect.aspx?action=2&parcelno=01234567890123&zip=12345",
+        DpdGerDeliveryService.trackingUrl("01234567890123", " 12345 "))
+  }
+
+  @Test
+  fun trackingUrl_withInvalidPostalCode_fallsBackToStatusPage() {
+    assertEquals(
+        "https://my.dpd.de/redirect.aspx?action=12&parcelno=01234567890123",
+        DpdGerDeliveryService.trackingUrl("01234567890123", "12a45"))
+  }
 }

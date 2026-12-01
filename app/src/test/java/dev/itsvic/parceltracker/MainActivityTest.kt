@@ -404,6 +404,22 @@ class MainActivityTest {
   }
 
   @Test
+  fun parseDeepLink_dpdGerRedirectLinkWithZip_prefillsPostalCode() {
+    val intent =
+        createIntentWithData(
+            "https://my.dpd.de/redirect.aspx?action=2&parcelno=B2C09445012345&zip=12345")
+    assertEquals("12345", MainActivity().parseDeepLink(intent)?.postalCode)
+  }
+
+  @Test
+  fun parseDeepLink_dpdGerRedirectLinkWithBadZip_ignoresIt() {
+    val intent =
+        createIntentWithData(
+            "https://my.dpd.de/redirect.aspx?action=2&parcelno=B2C09445012345&zip=1%3Cb%3E")
+    assertEquals("", MainActivity().parseDeepLink(intent)?.postalCode)
+  }
+
+  @Test
   fun parseDeepLink_sharedDpdGerRedirectLink_extractsParcel() {
     val intent =
         createSendIntent(

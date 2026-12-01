@@ -23,11 +23,28 @@ object DpdGerDeliveryService : DeliveryService {
   override val nameResource: Int
     get() = R.string.service_dpd_ger
 
+  // Optional: only used to pre-fill the PLZ on the browser tracking page (see trackingUrl).
   override val acceptsPostCode: Boolean
-    get() = false
+    get() = true
 
   override val requiresPostCode: Boolean
     get() = false
+
+  /**
+   * With a PLZ, action=2 opens the recipient form with the PLZ pre-filled (DPD still asks for a
+   * captcha, then shows times and delivery window); without one, action=12 shows the plain status.
+   */
+  override fun trackingUrl(trackingId: String, postalCode: String?): String {
+    val plz = postalCode?.trim()
+    val builder = "https://my.dpd.de/redirect.aspx".toHttpUrl().newBuilder()
+    if (plz != null && plz.matches(Regex("^\\d{5}$"))) {
+      builder.addQueryParameter("action", "2").addQueryParameter("parcelno", trackingId)
+      builder.addQueryParameter("zip", plz)
+    } else {
+      builder.addQueryParameter("action", "12").addQueryParameter("parcelno", trackingId)
+    }
+    return builder.build().toString()
+  }
 
   private const val USER_AGENT =
       "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) " +
