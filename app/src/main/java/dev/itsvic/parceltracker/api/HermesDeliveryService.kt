@@ -4,6 +4,7 @@ import android.content.Context
 import com.squareup.moshi.JsonClass
 import dev.itsvic.parceltracker.R
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -65,6 +66,7 @@ object HermesDeliveryService : DeliveryService {
 
     val properties = mutableMapOf<Int, String>()
     val fmt = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+    var etaRange: Pair<LocalDate, LocalDate>? = null
 
     resp.forecast?.let { f ->
       val from =
@@ -87,12 +89,15 @@ object HermesDeliveryService : DeliveryService {
             if (status == Status.Delivered) R.string.property_delivery_time
             else R.string.property_eta
         properties[key] = text
+        if (status != Status.Delivered) {
+          etaRange = Pair((from ?: to)!!, (to ?: from)!!)
+        }
       }
     }
 
     resp.atg?.companyName?.let { properties[R.string.property_sender] = it }
 
-    return Parcel(trackingId, history, status, properties)
+    return Parcel(trackingId, history, status, properties, etaRange)
   }
 
   private val retrofit =

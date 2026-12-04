@@ -8,6 +8,7 @@ import com.squareup.moshi.Moshi
 import dev.itsvic.parceltracker.BuildConfig
 import dev.itsvic.parceltracker.R
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.TimeZone
 import okhttp3.OkHttpClient
@@ -126,6 +127,8 @@ data class Parcel(
     val history: List<ParcelHistoryItem>,
     val currentStatus: Status,
     val properties: Map<Int, String> = mapOf(),
+    // Structured ETA (from, to) for a relative display; `properties` keeps the plain string.
+    val etaRange: Pair<LocalDate, LocalDate>? = null,
 )
 
 data class ParcelHistoryItem(

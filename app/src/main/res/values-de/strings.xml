@@ -81,4 +81,11 @@
   <string name="tracking_id_error_text">Sendungsnummer darf nicht leer sein.</string>
   <string name="unmetered_only_setting">Nur bei unbegrenzten Netzwerken aktualisieren</string>
   <string name="unmetered_only_setting_detail">Wenn aktiviert, sucht die App nur über unbegrenzte Verbindungen wie WLAN nach Paketupdates.</string>
+  <string name="eta_today">Heute</string>
+  <string name="eta_tomorrow">Morgen</string>
+  <string name="eta_on_weekday">Am %s</string>
+  <plurals name="eta_in_days">
+    <item quantity="one">In %d Tag</item>
+    <item quantity="other">In %d Tagen</item>
+  </plurals>
 </resources>

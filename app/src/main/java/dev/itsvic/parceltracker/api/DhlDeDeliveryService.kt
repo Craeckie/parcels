@@ -72,6 +72,7 @@ object DhlDeDeliveryService : DeliveryService {
 
     val properties = mutableMapOf<Int, String>()
     val fmt = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+    var etaRange: Pair<LocalDate, LocalDate>? = null
 
     // Estimated delivery window (zustellzeitfensterVon / Bis are plain YYYY-MM-DD strings).
     details.zustellung?.let { z ->
@@ -89,6 +90,9 @@ object DhlDeDeliveryService : DeliveryService {
             if (details.istZugestellt == true) R.string.property_delivery_time
             else R.string.property_eta
         properties[key] = text
+        if (details.istZugestellt != true) {
+          etaRange = Pair((von ?: bis)!!, (bis ?: von)!!)
+        }
       }
     }
 
@@ -100,7 +104,7 @@ object DhlDeDeliveryService : DeliveryService {
       properties[R.string.property_dropoff] = "Your preferred drop-off location"
     }
 
-    return Parcel(sendung.id, history, mapStatus(verlauf, details), properties)
+    return Parcel(sendung.id, history, mapStatus(verlauf, details), properties, etaRange)
   }
 
   // Only `istZugestellt` / `fortschritt == max` (delivered) is confirmed from real data.

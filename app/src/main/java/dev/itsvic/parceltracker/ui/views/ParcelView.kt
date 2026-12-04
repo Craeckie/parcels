@@ -51,8 +51,11 @@ import dev.itsvic.parceltracker.api.Status
 import dev.itsvic.parceltracker.api.getDeliveryService
 import dev.itsvic.parceltracker.api.getDeliveryServiceName
 import dev.itsvic.parceltracker.ui.components.ParcelHistoryItemRow
+import dev.itsvic.parceltracker.ui.relativeEtaRange
+import dev.itsvic.parceltracker.ui.rememberRelativeEtaLabels
 import dev.itsvic.parceltracker.ui.theme.MenuItemContentPadding
 import dev.itsvic.parceltracker.ui.theme.ParcelTrackerTheme
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -157,6 +160,15 @@ fun ParcelView(
           }
 
           items(parcel.properties.entries.toList()) {
+            val etaRange = parcel.etaRange
+            val text =
+                if (it.key == R.string.property_eta && etaRange != null)
+                    relativeEtaRange(
+                        etaRange.first,
+                        etaRange.second,
+                        LocalDate.now(),
+                        rememberRelativeEtaLabels())
+                else it.value
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween) {
@@ -165,7 +177,7 @@ fun ParcelView(
                       style = MaterialTheme.typography.bodyMedium,
                       color = MaterialTheme.colorScheme.onSurfaceVariant)
                   Text(
-                      it.value,
+                      text,
                       style = MaterialTheme.typography.bodyMedium,
                       color = MaterialTheme.colorScheme.onSurfaceVariant,
                       textAlign = TextAlign.End)
