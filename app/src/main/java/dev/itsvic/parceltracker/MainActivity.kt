@@ -233,7 +233,9 @@ class MainActivity : ComponentActivity() {
     }
 
     // DPD Germany tracking links, e.g. tracking.dpd.de/status/de_DE/parcel/<id>
-    if (uri.host == "tracking.dpd.de") {
+    // or my.dpd.de/status/de_DE/parcel/<id>
+    if (uri.host == "tracking.dpd.de" ||
+        (uri.host == "my.dpd.de" && uri.pathSegments.firstOrNull() == "status")) {
       val segments = uri.pathSegments
       if (segments.size != 4 || segments[0] != "status" || segments[2] != "parcel") return null
       val trackingId = segments[3]

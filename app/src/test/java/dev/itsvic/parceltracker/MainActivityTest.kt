@@ -392,6 +392,28 @@ class MainActivityTest {
   }
 
   @Test
+  fun parseDeepLink_myDpdGerStatusLink_extractsParcelAndSelectsDpdGer() {
+    val intent = createIntentWithData("https://my.dpd.de/status/de_DE/parcel/09445012345678")
+    val result = MainActivity().parseDeepLink(intent)
+
+    assertNotNull(result)
+    assertEquals("09445012345678", result?.trackingId)
+    assertEquals(Service.DPD_GER.ordinal, result?.serviceOrdinal)
+  }
+
+  @Test
+  fun parseDeepLink_sharedMyDpdGerStatusLink_extractsParcel() {
+    val intent = createSendIntent("Ihr Paket: https://my.dpd.de/status/de_DE/parcel/09445012345678")
+    assertEquals("09445012345678", MainActivity().parseDeepLink(intent)?.trackingId)
+  }
+
+  @Test
+  fun parseDeepLink_myDpdGerStatusLinkMissingParcel_returnsNull() {
+    val intent = createIntentWithData("https://my.dpd.de/status/de_DE/parcel/")
+    assertNull(MainActivity().parseDeepLink(intent))
+  }
+
+  @Test
   fun parseDeepLink_dpdGerRedirectLink_extractsParcelAndSelectsDpdGer() {
     val intent =
         createIntentWithData(
