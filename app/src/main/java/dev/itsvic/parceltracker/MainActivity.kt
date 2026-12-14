@@ -258,7 +258,11 @@ class MainActivity : ComponentActivity() {
 
     val trackingId =
         when {
-          uri.host == "www.dhl.de" && uri.path?.contains("dhl-sendungsverfolgung") == true -> {
+          // www.dhl.de/de/privatkunden/dhl-sendungsverfolgung?piececode=... (old) and
+          // www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode=... (current)
+          uri.host == "www.dhl.de" &&
+              (uri.path?.contains("dhl-sendungsverfolgung") == true ||
+                  uri.path?.contains("pakete-empfangen/verfolgen") == true) -> {
             uri.getQueryParameter("piececode")
           }
           uri.host == "www.dhl.com" && uri.path?.contains("tracking-parcel.html") == true -> {

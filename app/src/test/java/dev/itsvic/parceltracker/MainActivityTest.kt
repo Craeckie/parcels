@@ -30,6 +30,39 @@ class MainActivityTest {
   }
 
   @Test
+  fun parseDeepLink_dhlPaketeEmpfangenFormat_extractsPiececodeAndSelectsDhlDe() {
+    val intent =
+        createIntentWithData(
+            "https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode=123")
+    val result = MainActivity().parseDeepLink(intent)
+
+    assertNotNull(result)
+    assertEquals("123", result?.trackingId)
+    assertEquals(Service.DHL_DE.ordinal, result?.serviceOrdinal)
+  }
+
+  @Test
+  fun parseDeepLink_dhlPaketeEmpfangenFormat_emptyPiececode_returnsNull() {
+    val intent =
+        createIntentWithData(
+            "https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode=")
+
+    assertNull(MainActivity().parseDeepLink(intent))
+  }
+
+  @Test
+  fun parseDeepLink_sharedDhlPaketeEmpfangenUrl_extractsPiececodeAndSelectsDhlDe() {
+    val intent =
+        createSendIntent(
+            "Ihr Paket: https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode=123")
+    val result = MainActivity().parseDeepLink(intent)
+
+    assertNotNull(result)
+    assertEquals("123", result?.trackingId)
+    assertEquals(Service.DHL_DE.ordinal, result?.serviceOrdinal)
+  }
+
+  @Test
   fun parseDeepLink_newDhlFormat_extractsTrackingIdAndSelectsDhlDe() {
     val intent =
         createIntentWithData(
